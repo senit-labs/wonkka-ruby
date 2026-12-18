@@ -432,6 +432,89 @@ module Wonkka
       end
     end
 
+    class Records
+      # @api private
+      def initialize(transport)
+        @transport = transport
+      end
+
+      # List record types.
+      #
+      # @param limit [Integer, nil]
+      # @param cursor [String, nil]
+      # @param location_id [String, nil]
+      # @return [Hash] {Types::RecordTypeList}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def list_types(limit: nil, cursor: nil, location_id: nil)
+        @transport.request(
+          "GET",
+          "/record-types",
+          query: { "limit" => limit, "cursor" => cursor, "location_id" => location_id }
+        )
+      end
+
+      # Retrieve how a customer stands with their records.
+      #
+      # @param id [String]
+      # @param location_id [String, nil]
+      # @param attendee_name [String, nil]
+      # @return [Hash] {Types::CustomerRecordStanding}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def retrieve_customer_standing(id, location_id: nil, attendee_name: nil)
+        @transport.request(
+          "GET",
+          "/customers/#{Transport.escape(id)}/record-standing",
+          query: { "location_id" => location_id, "attendee_name" => attendee_name }
+        )
+      end
+
+      # List a customer's records.
+      #
+      # @param id [String]
+      # @param limit [Integer, nil]
+      # @param cursor [String, nil]
+      # @param location_id [String, nil]
+      # @param record_type_id [String, nil]
+      # @return [Hash] {Types::CustomerRecordList}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def list_customer(id, limit: nil, cursor: nil, location_id: nil, record_type_id: nil)
+        @transport.request(
+          "GET",
+          "/customers/#{Transport.escape(id)}/records",
+          query: { "limit" => limit, "cursor" => cursor, "location_id" => location_id, "record_type_id" => record_type_id }
+        )
+      end
+
+      # Ask a customer for a record.
+      #
+      # @param body [Hash] {Types::RecordRequestCreate}
+      # @param location_id [String, nil]
+      # @return [Hash] {Types::RecordRequest}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def create_request(body, location_id: nil)
+        @transport.request(
+          "POST",
+          "/record-requests",
+          query: { "location_id" => location_id },
+          body: body
+        )
+      end
+
+      # Cancel a record request.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::CancelRecordRequestBody}
+      # @return [Hash] {Types::RecordRequest}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def cancel_request(id, body)
+        @transport.request(
+          "POST",
+          "/record-requests/#{Transport.escape(id)}/cancel",
+          body: body
+        )
+      end
+    end
+
     class Conversations
       # @api private
       def initialize(transport)
@@ -885,6 +968,34 @@ module Wonkka
           "POST",
           "/booking-groups",
           query: { "location_id" => location_id },
+          body: body
+        )
+      end
+
+      # Preview repeating a booking.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::BookingRepeatPreviewCreate}
+      # @return [Hash] {Types::BookingRepeatPreview}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def preview_repeat(id, body)
+        @transport.request(
+          "POST",
+          "/bookings/#{Transport.escape(id)}/repeat/preview",
+          body: body
+        )
+      end
+
+      # Repeat a booking.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::BookingRepeatCreate}
+      # @return [Hash] {Types::BookingRepeat}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def repeat(id, body)
+        @transport.request(
+          "POST",
+          "/bookings/#{Transport.escape(id)}/repeat",
           body: body
         )
       end
@@ -2186,7 +2297,7 @@ module Wonkka
       #
       # @param limit [Integer, nil]
       # @param cursor [String, nil]
-      # @param type [String, nil] `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`
+      # @param type [String, nil] `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`
       # @return [Hash] {Types::EventList}
       # @raise [Wonkka::Error] when the API refuses the request
       def list(limit: nil, cursor: nil, type: nil)
@@ -2212,6 +2323,8 @@ module Wonkka
     attr_reader :discounts
     # @return [Resources::Customers]
     attr_reader :customers
+    # @return [Resources::Records]
+    attr_reader :records
     # @return [Resources::Conversations]
     attr_reader :conversations
     # @return [Resources::Surveys]
@@ -2259,6 +2372,7 @@ module Wonkka
       @products = Resources::Products.new(transport)
       @discounts = Resources::Discounts.new(transport)
       @customers = Resources::Customers.new(transport)
+      @records = Resources::Records.new(transport)
       @conversations = Resources::Conversations.new(transport)
       @surveys = Resources::Surveys.new(transport)
       @assistant = Resources::Assistant.new(transport)
