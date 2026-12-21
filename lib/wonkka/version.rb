@@ -2,5 +2,5 @@
 
 module Wonkka
   # The gem's version, sent in the User-Agent.
-  VERSION = "1.2.1"
+  VERSION = "1.3.0"
 end
