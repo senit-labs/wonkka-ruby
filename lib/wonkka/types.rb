@@ -180,6 +180,7 @@ module Wonkka
     # - `"date_to"` [String] The last day read: the same as `date` when one day was asked for.
     # - `"timezone"` [String] The location's time zone, which `date` is read in.
     # - `"slots"` [Array<Hash>] (each {AvailabilitySlotsItem})
+    # - `"stay_unit"` [String, nil] (`"day"` | `"night"` | `"week"` | `"half_month"` | `"month"`) For a rental by dates, the period `rental_starts` counts and prices: the one asked for, or the rental's own. What `POST /bookings` takes as `stay_unit`. Null for a service booked by the hour.
     # - `"rental_starts"` [Array<Hash>, nil] (each {AvailabilityRentalStartsItem}) For a rental by dates (the service's `rental_terms`), the dates it can start on; its `slots` are empty. Lengths go up to 30 unless its minimum or the `stay_units` asked for is longer. Null for a service booked by the hour.
     module Availability; end
 
@@ -286,8 +287,9 @@ module Wonkka
     # - `"attendee_name"` [String] (may be left out) Who comes, when it is not the customer who books, such as their son. The team sees the name on the booking, and the records the business asks for are that person's. The confirmation and the payment stay the customer's.
     # - `"service_id"` [String]
     # - `"starts_at"` [String] When it starts, in ISO 8601. For a rental by dates, any time of the date it starts on, in the location's time zone: its hours are the rental's own.
-    # - `"ends_at"` [String] (may be left out) When it ends. Left out, the service's own duration decides. Not read when `stay_units` is sent.
-    # - `"stay_units"` [Integer] (may be left out) How many periods, for a rental sold that way (the service's `rental_terms`). Left out, they are counted from `starts_at` to `ends_at` and, without an end, it is the fewest the rental takes. Sent for anything else, the booking is refused.
+    # - `"ends_at"` [String] (may be left out) When it ends. Left out, the service's own duration decides. Not read when `stay_units` is sent. For a rental by dates, any time of the date it ends on: without `stay_unit`, the booking takes the cheapest of the periods it is sold by that goes exactly from one date to the other.
+    # - `"stay_units"` [Integer] (may be left out) How many periods of `stay_unit`, for a rental by dates (the service's `rental_terms`). Left out, they are counted from `starts_at` to `ends_at` and, without an end, it is the fewest the rental takes. Sent for anything else, the booking is refused.
+    # - `"stay_unit"` [String] (`"day"` | `"night"` | `"week"` | `"half_month"` | `"month"`; may be left out) Which of the periods the rental is sold by: the `unit` of its `rental_terms` or of one in `other_rates`, at that one's price. Left out, it is the rental's own `unit`, or the cheapest that fits when only `ends_at` is sent. Any other, or one sent for a service not rented by dates, is refused.
     # - `"professional_id"` [String] (may be left out) Who attends it. Required when the service needs a professional.
     # - `"resource_id"` [String] (may be left out) The unit it takes, for a service booked by unit. Left out, the first free one is given.
     # - `"discount_code"` [String] (may be left out) A discount code of the business. One that does not exist or no longer applies refuses the booking.
@@ -2177,7 +2179,7 @@ module Wonkka
     # - `"next_cursor"` [String, nil] Send it as `cursor` to read the next page. Null on the last page.
     module RefundList; end
 
-    # - `"added_units"` [Integer] (may be left out) How many periods to add, for a rental sold that way. Send this or `ends_at`.
+    # - `"added_units"` [Integer] (may be left out) How many periods to add, of the kind it was booked by (its `stay_unit`), for a rental sold that way. Send this or `ends_at`.
     # - `"ends_at"` [String] (may be left out) When it ends now, in ISO 8601: one of the ends `GET /bookings/{id}/extension` lists. The end the booking already has changes nothing, so sending this again is safe.
     # - `"notify_customer"` [Boolean] (may be left out) Whether the customer is told on WhatsApp. Left out, they are.
     module RentalExtend; end
@@ -2195,6 +2197,26 @@ module Wonkka
     # - `"options"` [Array<Hash>] (each {RentalExtensionOptionsItem}) Every end it can be kept until, soonest first; empty when its unit is taken right after.
     module RentalExtension; end
 
+    # Another period a rental is sold by, at its own price.
+    #
+    # - `"unit"` [String] (`"day"` | `"night"` | `"week"` | `"half_month"` | `"month"`) What one period of this rate is. Neither the rental's own `unit` nor another rate's.
+    # - `"price"` [Hash] ({Money})
+    # - `"min_units"` [Integer] The fewest periods it is rented for.
+    # - `"max_units"` [Integer, nil] The most periods it is rented for; null: no limit of its own, up to 90 days or nights, 52 weeks, 24 half months or 12 months.
+    module RentalRate; end
+
+    # What one period of this rate costs, in the minor unit.
+    #
+    # - `"amount"` [Integer]
+    # - `"currency"` [String] Must be the workspace's currency.
+    module RentalRateWritePrice; end
+
+    # - `"unit"` [String] (`"day"` | `"night"` | `"week"` | `"half_month"` | `"month"`) What one period of this rate is. Neither the rental's own `unit` nor another rate's.
+    # - `"price"` [Hash] ({RentalRateWritePrice}) What one period of this rate costs, in the minor unit.
+    # - `"min_units"` [Integer] (may be left out) The fewest periods it is rented for. Left out, 1.
+    # - `"max_units"` [Integer, nil] (may be left out) The most periods it is rented for. Left out or null, no limit of its own: up to 90 days or nights, 52 weeks, 24 half months or 12 months.
+    module RentalRateWrite; end
+
     # How a rental sold by dates works.
     #
     # - `"unit"` [String] (`"day"` | `"night"` | `"week"` | `"half_month"` | `"month"`) What one period is, and what the price is for: a `day` (a bike, a car), a `night` (a cabin), a `week`, a `half_month` of 15 days or a `month`, from a date to the same one of the next month (a parking space).
@@ -2203,6 +2225,7 @@ module Wonkka
     # - `"min_units"` [Integer] The fewest periods it is rented for.
     # - `"max_units"` [Integer, nil] The most periods it is rented for; null: no limit of its own, up to 90 days or nights, 52 weeks, 24 half months or 12 months.
     # - `"within_hours"` [Boolean] Whether it only starts and ends while the location is open.
+    # - `"other_rates"` [Array<Hash>] (each {RentalRate}) The other periods it is sold by, each at its own price; empty when it is sold only by its `unit`.
     module RentalTerms; end
 
     # - `"unit"` [String] (`"day"` | `"night"` | `"week"` | `"half_month"` | `"month"`) What one period is, and what the price is for: a `day` (a bike, a car), a `night` (a cabin), a `week`, a `half_month` of 15 days or a `month`, from a date to the same one of the next month (a parking space).
@@ -2211,6 +2234,7 @@ module Wonkka
     # - `"min_units"` [Integer] (may be left out) The fewest periods it is rented for. Left out, 1.
     # - `"max_units"` [Integer, nil] (may be left out) The most periods it is rented for. Left out or null, no limit of its own: up to 90 days or nights, 52 weeks, 24 half months or 12 months.
     # - `"within_hours"` [Boolean] (may be left out) Whether it only starts and ends while the location is open. `false` for a place that takes guests on a day its desk is closed. Left out, `true`.
+    # - `"other_rates"` [Array<Hash>] (each {RentalRateWrite}; may be left out) The other periods it is sold by, each at its own price: a bed by the night that is also rented by the week and by the month. They share its hours and its units. The list replaces the saved one, and an empty one removes them. Left out, the saved ones stay, except one with the `unit` you send as the rental's own.
     module RentalTermsWrite; end
 
     # - `"id"` [String]
@@ -2252,7 +2276,7 @@ module Wonkka
     # - `"category"` [Hash, nil] ({ServiceCategory})
     # - `"duration_minutes"` [Integer, nil] How long a booking of it lasts. 1440 for a rental by dates: `rental_terms` says how it is sold.
     # - `"rental_terms"` [Hash, nil] ({RentalTerms}) Set when it is rented by dates: it is booked by dates (`rental_starts` of its availability, `stay_units` of a booking) and not by the hour. Null for an appointment or a rental by the hour.
-    # - `"price"` [Hash, nil] ({Money}) What it costs. With `rental_terms`, what one period costs.
+    # - `"price"` [Hash, nil] ({Money}) What it costs. With `rental_terms`, what one period of its `unit` costs; the ones in `other_rates` have their own price.
     # - `"scheduled_price"` [Hash, nil] ({ServiceScheduledPrice}) The next list price the business scheduled, which a booking for that day or later already pays. Null when none is scheduled.
     # - `"prepayment"` [Hash] ({ServicePrepayment}) What the business asks ahead to hold a time of this service.
     # - `"payment_methods"` [Array<String>] (each `"online"` | `"online_transfer"` | `"bank_transfer"`) The ways a customer can pay ahead at this location: what `payment_method` takes when creating a booking. Empty when the location takes no payment ahead.
@@ -2287,7 +2311,7 @@ module Wonkka
     # - `"detail"` [String, nil] With `rejected`, why, in the workspace's language and as the panel says it. With `created` or `updated`, set only when the service was saved but could not be withdrawn or brought back: why `active` was left as it was. Null otherwise.
     module ServiceSyncResult; end
 
-    # The list price, in the minor unit. Required to create a service. With `rental_terms`, it is the price of one period.
+    # The list price, in the minor unit. Required to create a service. With `rental_terms`, it is the price of one period of its `unit`; the ones in `other_rates` have their own.
     #
     # - `"amount"` [Integer]
     # - `"currency"` [String] Must be the workspace's currency.
@@ -2311,8 +2335,8 @@ module Wonkka
     # - `"alternate_names"` [Array<String>] (may be left out) Other names customers use for it; the WhatsApp assistant understands them and its search finds it by them. Up to 8, 40 characters each. The list replaces the one stored, without repeats or the name itself; send it empty to clear them. Left out, they stay as they are.
     # - `"description"` [String] (may be left out)
     # - `"duration_minutes"` [Integer] (may be left out) How long a booking of it lasts. Required to create a service. A rental by dates (`rental_terms`) does not need it.
-    # - `"price"` [Hash] ({ServiceWritePrice}; may be left out) The list price, in the minor unit. Required to create a service. With `rental_terms`, it is the price of one period.
-    # - `"rental_terms"` [Hash, nil] ({RentalTermsWrite}; may be left out) Set to rent it by dates instead of by the hour: a cabin, a car. The object replaces the terms the rental had. `null` goes back to renting it by the hour and needs `duration_minutes`. Left out, nothing changes. Bookings already made stay as they are.
+    # - `"price"` [Hash] ({ServiceWritePrice}; may be left out) The list price, in the minor unit. Required to create a service. With `rental_terms`, it is the price of one period of its `unit`; the ones in `other_rates` have their own.
+    # - `"rental_terms"` [Hash, nil] ({RentalTermsWrite}; may be left out) Set to rent it by dates instead of by the hour: a cabin, a car. The object replaces the terms the rental had, except `other_rates`, which stay when they are left out. `null` goes back to renting it by the hour and needs `duration_minutes`. Left out, nothing changes. Bookings already made stay as they are.
     # - `"active"` [Boolean] (may be left out) `false` withdraws the service: it can no longer be booked, and its history stays. `true` brings it back.
     # - `"requires_professional"` [Boolean] (may be left out) Whether a booking must say who attends it. The location needs at least one professional for it.
     # - `"prepayment"` [Hash] ({ServiceWritePrepayment}; may be left out) What the business asks ahead to hold a time of this service.

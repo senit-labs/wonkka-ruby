@@ -1204,13 +1204,14 @@ module Wonkka
       # @param date_to [String, nil]
       # @param professional_id [String, nil]
       # @param stay_units [Integer, nil]
+      # @param stay_unit [String, nil] `"day"` | `"night"` | `"week"` | `"half_month"` | `"month"`
       # @return [Hash] {Types::Availability}
       # @raise [Wonkka::Error] when the API refuses the request
-      def retrieve_service_availability(id, date: nil, date_from: nil, date_to: nil, professional_id: nil, stay_units: nil)
+      def retrieve_service_availability(id, date: nil, date_from: nil, date_to: nil, professional_id: nil, stay_units: nil, stay_unit: nil)
         @transport.request(
           "GET",
           "/services/#{Transport.escape(id)}/availability",
-          query: { "date" => date, "date_from" => date_from, "date_to" => date_to, "professional_id" => professional_id, "stay_units" => stay_units }
+          query: { "date" => date, "date_from" => date_from, "date_to" => date_to, "professional_id" => professional_id, "stay_units" => stay_units, "stay_unit" => stay_unit }
         )
       end
 
