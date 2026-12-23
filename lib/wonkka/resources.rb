@@ -1014,6 +1014,29 @@ module Wonkka
         )
       end
 
+      # Retrieve how long a rental can be kept.
+      #
+      # @param id [String]
+      # @return [Hash] {Types::RentalExtension}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def retrieve_rental_extension(id)
+        @transport.request("GET", "/bookings/#{Transport.escape(id)}/extension")
+      end
+
+      # Extend a rental.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::RentalExtend}
+      # @return [Hash] {Types::Booking}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def extend_rental(id, body)
+        @transport.request(
+          "POST",
+          "/bookings/#{Transport.escape(id)}/extend",
+          body: body
+        )
+      end
+
       # Mark a booking's attendance.
       #
       # @param id [String]
@@ -1180,13 +1203,14 @@ module Wonkka
       # @param date_from [String, nil]
       # @param date_to [String, nil]
       # @param professional_id [String, nil]
+      # @param stay_units [Integer, nil]
       # @return [Hash] {Types::Availability}
       # @raise [Wonkka::Error] when the API refuses the request
-      def retrieve_service_availability(id, date: nil, date_from: nil, date_to: nil, professional_id: nil)
+      def retrieve_service_availability(id, date: nil, date_from: nil, date_to: nil, professional_id: nil, stay_units: nil)
         @transport.request(
           "GET",
           "/services/#{Transport.escape(id)}/availability",
-          query: { "date" => date, "date_from" => date_from, "date_to" => date_to, "professional_id" => professional_id }
+          query: { "date" => date, "date_from" => date_from, "date_to" => date_to, "professional_id" => professional_id, "stay_units" => stay_units }
         )
       end
 
