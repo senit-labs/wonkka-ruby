@@ -243,6 +243,12 @@ module Wonkka
     # - `"phone"` [String, nil]
     module BookingCustomer; end
 
+    # - `"address"` [String]
+    # - `"details"` [String, nil] How to find or enter it: the floor, the doorbell.
+    # - `"latitude"` [Float, nil]
+    # - `"longitude"` [Float, nil]
+    module BookingVisit; end
+
     # A time a customer reserved.
     #
     # - `"id"` [String]
@@ -261,6 +267,7 @@ module Wonkka
     # - `"stay_units"` [Integer, nil] How many periods it was booked for; null for any other booking.
     # - `"customer"` [Hash, nil] ({BookingCustomer})
     # - `"attendee_name"` [String, nil] Who comes, when it is not the customer who booked.
+    # - `"visit"` [Hash, nil] ({BookingVisit}) Where the business goes, for a service it gives at the customer's address. Null when the customer comes to the business.
     # - `"attendance"` [String, nil] (`"attended"` | `"no_show"`) Whether the customer came, as the team marked it once the time started. Null while nobody said: it is not a no-show by default.
     # - `"customer_confirmed_at"` [String, nil] When the customer confirmed they are coming, from a reminder. Null until they do, and again when the booking moves to another time.
     # - `"deposit"` [Hash, nil] ({Money}) What the business asks ahead to hold the time, when it asks for a deposit; null when it asks for nothing or for the full price.
@@ -282,10 +289,19 @@ module Wonkka
     # - `"notify_customer"` [Boolean] (may be left out) Whether the customer is told on WhatsApp. Left out, they are.
     module BookingCancel; end
 
+    # Where the business goes. Required when the service's `place` is `customer`, and not read for any other. The zones the business serves bind only what customers book on their own, so check them before booking.
+    #
+    # - `"address"` [String]
+    # - `"details"` [String] (may be left out) How to find or enter it: the floor, the doorbell.
+    # - `"latitude"` [Float] (may be left out)
+    # - `"longitude"` [Float] (may be left out)
+    module BookingCreateVisit; end
+
     # - `"external_id"` [String] (may be left out) Your own id for the booking. Sending the same one again creates nothing new and answers with the booking already made, so a retry is safe. An id another kind of record holds, or a record outside the key's location, is refused with `request.invalid` on `external_id`; so is the same id sent for a different customer by a key without `bookings:read`.
     # - `"customer_id"` [String] Who books: the customer's `id`, or `ext:` followed by your `external_id`. Create the customer first with `PUT /customers/{id}`.
     # - `"attendee_name"` [String] (may be left out) Who comes, when it is not the customer who books, such as their son. The team sees the name on the booking, and the records the business asks for are that person's. The confirmation and the payment stay the customer's.
     # - `"service_id"` [String]
+    # - `"visit"` [Hash] ({BookingCreateVisit}; may be left out) Where the business goes. Required when the service's `place` is `customer`, and not read for any other. The zones the business serves bind only what customers book on their own, so check them before booking.
     # - `"starts_at"` [String] When it starts, in ISO 8601. For a rental by dates, any time of the date it starts on, in the location's time zone: its hours are the rental's own.
     # - `"ends_at"` [String] (may be left out) When it ends. Left out, the service's own duration decides. Not read when `stay_units` is sent. For a rental by dates, any time of the date it ends on: without `stay_unit`, the booking takes the cheapest of the periods it is sold by that goes exactly from one date to the other.
     # - `"stay_units"` [Integer] (may be left out) How many periods of `stay_unit`, for a rental by dates (the service's `rental_terms`). Left out, they are counted from `starts_at` to `ends_at` and, without an end, it is the fewest the rental takes. Sent for anything else, the booking is refused.
@@ -2393,6 +2409,7 @@ module Wonkka
     # - `"kind"` [String] (`"appointment"` | `"rental"`) An appointment with the business, or something it rents out.
     # - `"name"` [String]
     # - `"alternate_names"` [Array<String>] Other names customers use for it; the WhatsApp assistant understands them and its search finds it by them. Up to 8, 40 characters each.
+    # - `"place"` [String] (`"business"` | `"customer"`) Where it is given: `business`, the customer comes; `customer`, the business goes to the customer's address, which `createBooking` then asks for in `visit`.
     # - `"bookable"` [Boolean] Whether customers can book it now: false once it is switched off or left without a price. Lists return only bookable services; an event's data may carry one that is not.
     # - `"description"` [String, nil]
     # - `"image_url"` [String, nil] The service's photo, when it has one.
@@ -2812,7 +2829,7 @@ module Wonkka
     #
     # - `"id"` [String]
     # - `"name"` [String]
-    # - `"kind"` [String] (`"received"` | `"diagnosis"` | `"quote"` | `"in_progress"` | `"waiting"` | `"ready"` | `"delivered"` | `"canceled"`)
+    # - `"kind"` [String] (`"requested"` | `"received"` | `"diagnosis"` | `"quote"` | `"in_progress"` | `"waiting"` | `"ready"` | `"delivered"` | `"canceled"`)
     module WorkOrderStage; end
 
     # - `"id"` [String]
@@ -2854,7 +2871,7 @@ module Wonkka
     # - `"revision"` [Integer] Goes up by one on every stage move. Send it to `POST /work-orders/{id}/move` so a move never overwrites a newer one.
     # - `"customer"` [Hash] ({WorkOrderCustomer})
     # - `"asset"` [Hash] ({WorkOrderAsset})
-    # - `"booking_id"` [String, nil] The drop-off booking, when there was one.
+    # - `"booking_id"` [String, nil] The booking it came with: the drop-off, or the visit to the customer.
     # - `"reading"` [Integer, nil] The asset's reading at this visit.
     # - `"problem"` [String, nil] What the customer said is wrong.
     # - `"diagnosis"` [String, nil]
