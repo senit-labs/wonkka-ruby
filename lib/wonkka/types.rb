@@ -42,7 +42,7 @@ module Wonkka
 
     # - `"id"` [String]
     # - `"name"` [String]
-    # - `"scopes"` [Array<String>] (each `"locations:read"` | `"products:read"` | `"products:write"` | `"customers:read"` | `"customers:write"` | `"customers.notes:read"` | `"customers.notes:write"` | `"records:read"` | `"records:write"` | `"conversations:read"` | `"conversations:write"` | `"messages:read"` | `"surveys:read"` | `"assistant.knowledge:read"` | `"assistant.knowledge:write"` | `"orders:read"` | `"orders:write"` | `"bookings:read"` | `"bookings:write"` | `"services:write"` | `"classes:read"` | `"classes:write"` | `"memberships:read"` | `"memberships:write"` | `"work_orders:read"` | `"work_orders:write"` | `"access:read"` | `"access:write"` | `"payments:read"` | `"payments:write"` | `"refunds:write"` | `"invoices:read"` | `"events:read"` | `"webhooks:read"` | `"webhooks:write"`)
+    # - `"scopes"` [Array<String>] (each `"locations:read"` | `"products:read"` | `"products:write"` | `"customers:read"` | `"customers:write"` | `"customers.notes:read"` | `"customers.notes:write"` | `"records:read"` | `"records:write"` | `"conversations:read"` | `"conversations:write"` | `"messages:read"` | `"surveys:read"` | `"assistant.knowledge:read"` | `"assistant.knowledge:write"` | `"orders:read"` | `"orders:write"` | `"bookings:read"` | `"bookings:write"` | `"services:write"` | `"classes:read"` | `"classes:write"` | `"memberships:read"` | `"memberships:write"` | `"work_orders:read"` | `"work_orders:write"` | `"dining:read"` | `"dining:write"` | `"access:read"` | `"access:write"` | `"payments:read"` | `"payments:write"` | `"refunds:write"` | `"invoices:read"` | `"events:read"` | `"webhooks:read"` | `"webhooks:write"`)
     # - `"location_id"` [String, nil] The only location the key reaches, or null when it reaches all.
     module AccountApiKey; end
 
@@ -51,7 +51,7 @@ module Wonkka
     # - `"object"` [String] (`"account"`)
     # - `"environment"` [String] (`"live"` | `"test"`) `test` for a `wk_test_` key: the sandbox, where no money moves and no real customer is written to. `live` for a `wk_live_` key.
     # - `"workspace"` [Hash] ({AccountWorkspace})
-    # - `"modules"` [Array<String>] (each `"reservations"` | `"rentals"` | `"classes"` | `"memberships"` | `"access"` | `"commerce"` | `"counter"` | `"work_orders"` | `"records"` | `"payments"` | `"staff"` | `"resources"` | `"analytics"` | `"advanced_catalog"` | `"satisfaction_surveys"` | `"automatic_printing"` | `"electronic_invoicing"`) What the workspace has switched on in the locations the key reaches. An endpoint of a module that is off answers with its `*.not_enabled` error.
+    # - `"modules"` [Array<String>] (each `"reservations"` | `"rentals"` | `"classes"` | `"memberships"` | `"access"` | `"commerce"` | `"counter"` | `"dining"` | `"work_orders"` | `"records"` | `"payments"` | `"staff"` | `"resources"` | `"analytics"` | `"advanced_catalog"` | `"satisfaction_surveys"` | `"automatic_printing"` | `"electronic_invoicing"`) What the workspace has switched on in the locations the key reaches. An endpoint of a module that is off answers with its `*.not_enabled` error.
     # - `"api_key"` [Hash] ({AccountApiKey})
     module Account; end
 
@@ -844,6 +844,83 @@ module Wonkka
     # - `"slots"` [Array<Hash>] (each {DeliveryOptionsSlotsItem}) The delivery slots that run that day, earliest first. Empty when the business delivers at any time.
     module DeliveryOptions; end
 
+    # - `"name"` [String]
+    # - `"price"` [Hash] ({Money})
+    # - `"note"` [String, nil]
+    module DiningSettingsCover; end
+
+    # - `"suggested"` [Boolean] Whether a tip is suggested when a table is charged.
+    # - `"percents"` [Array<Integer>] The percentages suggested, none of them chosen.
+    # - `"minimum_percent"` [Integer, nil] The least a tip must be, where the country's law sets one: a payment with less is refused. Null elsewhere.
+    module DiningSettingsTips; end
+
+    # - `"open"` [Boolean]
+    # - `"changes_at"` [String, nil] When it stops taking orders, or takes them again. Null when that is not known.
+    module DiningSettingsKitchen; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module DiningSettingsWaitersItem; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    # - `"outdoors"` [Boolean]
+    # - `"covered"` [Boolean]
+    # - `"heated"` [Boolean]
+    # - `"bookable"` [Boolean] Whether a customer may ask to sit there.
+    module DiningSettingsAreasItem; end
+
+    # - `"enabled"` [Boolean] Whether customers can reserve a table.
+    # - `"duration_minutes"` [Integer] How long a table is kept for whoever reserved it.
+    # - `"max_guests"` [Integer] The largest group that reserves on its own; the team arranges a bigger one.
+    # - `"notice_minutes"` [Integer] How long before it a time can still be reserved.
+    # - `"days_ahead"` [Integer] How many days ahead a table can be reserved.
+    # - `"deposit_per_guest"` [Hash, nil] ({Money}) What the business asks per person to keep a table, taken off the bill. Null when it asks nothing.
+    # - `"refund_hours"` [Integer, nil] A customer who cancels this many hours before gets the deposit back. Null: it is not returned.
+    module DiningSettingsReservations; end
+
+    # How a location's dining room works.
+    #
+    # - `"object"` [String] (`"dining_settings"`)
+    # - `"location_id"` [String]
+    # - `"timezone"` [String] The location's time zone, which its hours are read in.
+    # - `"cover"` [Hash, nil] ({DiningSettingsCover}) What each person who pays it is charged with a table's first order. Null when none is charged. Wonkka adds it by itself: never send it as an item.
+    # - `"pay_ahead"` [Boolean] Whether an order a diner sends from the table's QR is paid before it goes to the kitchen.
+    # - `"tips"` [Hash] ({DiningSettingsTips})
+    # - `"kitchen"` [Hash, nil] ({DiningSettingsKitchen}) Whether the kitchen takes orders now. Null when it keeps no hours of its own.
+    # - `"waiters"` [Array<Hash>] (each {DiningSettingsWaitersItem}) Who serves tables, for a bill and its tips.
+    # - `"areas"` [Array<Hash>] (each {DiningSettingsAreasItem}) The parts of the room with tables.
+    # - `"reservations"` [Hash] ({DiningSettingsReservations})
+    module DiningSettings; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module DiningTableFloor; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module DiningTableArea; end
+
+    # A table of the dining room.
+    #
+    # - `"id"` [String]
+    # - `"object"` [String] (`"table"`)
+    # - `"location_id"` [String]
+    # - `"name"` [String] Its name or number, as the team and its QR say it.
+    # - `"seats"` [Integer] How many people it sits.
+    # - `"floor"` [Hash] ({DiningTableFloor})
+    # - `"area"` [Hash, nil] ({DiningTableArea}) The part of the room it is in: a zone, the bar, or its floor when it is in none. Null when nothing says.
+    # - `"status"` [String] (`"free"` | `"taken"` | `"new_order"` | `"calling"` | `"bill_requested"` | `"ready"`) What it needs now, the most urgent first: `new_order` has an order nobody accepted, `calling` asked for someone, `bill_requested` asked for the bill, `ready` has dishes to bring, `taken` is in use and needs nothing, and `free` has no open bill.
+    # - `"bill_id"` [String, nil] Its open bill. Null while it is free.
+    # - `"next_reservation_id"` [String, nil] The next reservation the team gave this table, when it is within three hours.
+    # - `"menu_url"` [String, nil] The digital menu for this table, which its QR opens: an order sent from it goes on the table's bill. Null when the business has no site.
+    module DiningTable; end
+
+    # - `"object"` [String] (`"list"`)
+    # - `"data"` [Array<Hash>] (each {DiningTable})
+    # - `"next_cursor"` [String, nil] Send it as `cursor` to read the next page. Null on the last page.
+    module DiningTableList; end
+
     # - `"type"` [String] (`"percentage"` | `"fixed"`)
     # - `"percent"` [Float, nil] The share taken off, for `percentage`: 10 is 10%.
     # - `"amount"` [Hash, nil] ({Money}) The amount taken off the order, for `fixed`.
@@ -1036,7 +1113,7 @@ module Wonkka
 
     # Why a request failed.
     #
-    # - `"code"` [String] (`"auth.missing_key"` | `"auth.invalid_key"` | `"auth.revoked_key"` | `"auth.expired_key"` | `"auth.invalid_token"` | `"auth.insufficient_scope"` | `"location.required"` | `"location.not_found"` | `"location.forbidden"` | `"product.not_found"` | `"product.cannot_delete"` | `"product.stock_not_counted"` | `"product.stock_out_of_range"` | `"product_option.rejected"` | `"advanced_catalog.required"` | `"discount_code.rejected"` | `"order.undo_expired"` | `"order.cannot_reschedule"` | `"order.cannot_delay"` | `"order.not_found"` | `"booking.rejected"` | `"booking.cannot_cancel"` | `"booking.cannot_reschedule"` | `"booking.cannot_extend"` | `"booking.attendance_rejected"` | `"professional.not_found"` | `"block.not_found"` | `"block.rejected"` | `"assistant_knowledge.rejected"` | `"hours_change.not_found"` | `"hours_change.rejected"` | `"bookings.not_enabled"` | `"service.not_found"` | `"class.not_found"` | `"enrollment.not_found"` | `"gift_card.not_found"` | `"gift_card.rejected"` | `"membership.not_found"` | `"enrollment.rejected"` | `"enrollment.cannot_cancel"` | `"classes.not_enabled"` | `"membership.rejected"` | `"membership.cannot_cancel"` | `"work_orders.not_enabled"` | `"work_order.not_found"` | `"work_order.rejected"` | `"work_order.stale"` | `"work_order.payment_rejected"` | `"work_order_item.not_found"` | `"work_order_stage.not_found"` | `"asset.not_found"` | `"asset.rejected"` | `"memberships.not_enabled"` | `"membership.cannot_pause"` | `"membership.cannot_resume"` | `"membership.cannot_renew"` | `"membership.schedule_rejected"` | `"membership.benefit_rejected"` | `"class.cannot_cancel"` | `"enrollment.cannot_move"` | `"enrollment.attendance_rejected"` | `"records.not_enabled"` | `"record_type.not_found"` | `"record_request.not_found"` | `"record_request.rejected"` | `"access.not_enabled"` | `"access_check.not_found"` | `"check_in.rejected"` | `"booking.not_found"` | `"order.cannot_move"` | `"order.changed"` | `"order.rejected"` | `"order.cannot_change"` | `"order.payment_rejected"` | `"payments.not_enabled"` | `"api_key.owner_missing"` | `"webhook.invalid_url"` | `"webhook_endpoint.not_found"` | `"webhook_endpoint.limit_reached"` | `"webhook_endpoint.disabled"` | `"webhook_delivery.not_found"` | `"webhook_delivery.already_delivered"` | `"webhook_delivery.in_progress"` | `"quote.not_found"` | `"payment.not_found"` | `"payment.rejected"` | `"booking.payment_rejected"` | `"enrollment.payment_rejected"` | `"live_charge.not_found"` | `"live_charge.rejected"` | `"refund.not_found"` | `"refund.rejected"` | `"dispute.not_found"` | `"membership.coupon_rejected"` | `"invoice.not_found"` | `"customer.not_found"` | `"customer.phone_taken"` | `"customer.document_taken"` | `"customer.identity_conflict"` | `"conversation.not_found"` | `"conversations.not_available"` | `"conversation.window_closed"` | `"conversation.held_by_other"` | `"conversation.send_failed"` | `"conversation.rejected"` | `"commerce.not_enabled"` | `"counter.not_enabled"` | `"cash_shift.not_found"` | `"option_answer.not_found"` | `"request.invalid"` | `"request.invalid_json"` | `"request.unsupported_media_type"` | `"request.too_large"` | `"request.invalid_cursor"` | `"request.not_found"` | `"request.method_not_allowed"` | `"idempotency.invalid_key"` | `"idempotency.key_reused"` | `"idempotency.in_progress"` | `"rate_limit.exceeded"` | `"server.error"`) A stable identifier for the error. Branch on this, never on `message`.
+    # - `"code"` [String] (`"auth.missing_key"` | `"auth.invalid_key"` | `"auth.revoked_key"` | `"auth.expired_key"` | `"auth.invalid_token"` | `"auth.insufficient_scope"` | `"location.required"` | `"location.not_found"` | `"location.forbidden"` | `"product.not_found"` | `"product.cannot_delete"` | `"product.stock_not_counted"` | `"product.stock_out_of_range"` | `"product_option.rejected"` | `"advanced_catalog.required"` | `"discount_code.rejected"` | `"order.undo_expired"` | `"order.cannot_reschedule"` | `"order.cannot_delay"` | `"order.not_found"` | `"booking.rejected"` | `"booking.cannot_cancel"` | `"booking.cannot_reschedule"` | `"booking.cannot_extend"` | `"booking.attendance_rejected"` | `"professional.not_found"` | `"block.not_found"` | `"block.rejected"` | `"assistant_knowledge.rejected"` | `"hours_change.not_found"` | `"dining.not_enabled"` | `"table_bill.not_found"` | `"table_bill.closed"` | `"table_bill.rejected"` | `"table_bill.order_rejected"` | `"table_bill.payment_rejected"` | `"table_bill.cannot_close"` | `"table_reservation.not_found"` | `"table_reservation.rejected"` | `"table_reservation.cannot_cancel"` | `"hours_change.rejected"` | `"bookings.not_enabled"` | `"service.not_found"` | `"class.not_found"` | `"enrollment.not_found"` | `"gift_card.not_found"` | `"gift_card.rejected"` | `"membership.not_found"` | `"enrollment.rejected"` | `"enrollment.cannot_cancel"` | `"classes.not_enabled"` | `"membership.rejected"` | `"membership.cannot_cancel"` | `"work_orders.not_enabled"` | `"work_order.not_found"` | `"work_order.rejected"` | `"work_order.stale"` | `"work_order.payment_rejected"` | `"work_order_item.not_found"` | `"work_order_stage.not_found"` | `"asset.not_found"` | `"asset.rejected"` | `"memberships.not_enabled"` | `"membership.cannot_pause"` | `"membership.cannot_resume"` | `"membership.cannot_renew"` | `"membership.schedule_rejected"` | `"membership.benefit_rejected"` | `"class.cannot_cancel"` | `"enrollment.cannot_move"` | `"enrollment.attendance_rejected"` | `"records.not_enabled"` | `"record_type.not_found"` | `"record_request.not_found"` | `"record_request.rejected"` | `"access.not_enabled"` | `"access_check.not_found"` | `"check_in.rejected"` | `"booking.not_found"` | `"order.cannot_move"` | `"order.changed"` | `"order.rejected"` | `"order.cannot_change"` | `"order.payment_rejected"` | `"payments.not_enabled"` | `"api_key.owner_missing"` | `"webhook.invalid_url"` | `"webhook_endpoint.not_found"` | `"webhook_endpoint.limit_reached"` | `"webhook_endpoint.disabled"` | `"webhook_delivery.not_found"` | `"webhook_delivery.already_delivered"` | `"webhook_delivery.in_progress"` | `"quote.not_found"` | `"payment.not_found"` | `"payment.rejected"` | `"booking.payment_rejected"` | `"enrollment.payment_rejected"` | `"live_charge.not_found"` | `"live_charge.rejected"` | `"refund.not_found"` | `"refund.rejected"` | `"dispute.not_found"` | `"membership.coupon_rejected"` | `"invoice.not_found"` | `"customer.not_found"` | `"customer.phone_taken"` | `"customer.document_taken"` | `"customer.identity_conflict"` | `"conversation.not_found"` | `"conversations.not_available"` | `"conversation.window_closed"` | `"conversation.held_by_other"` | `"conversation.send_failed"` | `"conversation.rejected"` | `"commerce.not_enabled"` | `"counter.not_enabled"` | `"cash_shift.not_found"` | `"option_answer.not_found"` | `"request.invalid"` | `"request.invalid_json"` | `"request.unsupported_media_type"` | `"request.too_large"` | `"request.invalid_cursor"` | `"request.not_found"` | `"request.method_not_allowed"` | `"idempotency.invalid_key"` | `"idempotency.key_reused"` | `"idempotency.in_progress"` | `"rate_limit.exceeded"` | `"server.error"`) A stable identifier for the error. Branch on this, never on `message`.
     # - `"message"` [String] What went wrong and how to fix it, for a developer.
     # - `"request_id"` [String] Send this to support to have the request traced.
     # - `"issues"` [Array<Hash>] (each {ErrorIssuesItem}; may be left out) Each problem with the request, for `request.invalid`.
@@ -1046,9 +1123,9 @@ module Wonkka
     #
     # - `"id"` [String]
     # - `"object"` [String] (`"event"`)
-    # - `"type"` [String] (`"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`)
+    # - `"type"` [String] (`"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"table_bill.opened"` | `"table_bill.updated"` | `"table_bill.closed"` | `"table_reservation.created"` | `"table_reservation.updated"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`)
     # - `"created_at"` [String] A moment in UTC, in ISO 8601.
-    # - `"data"` [Hash, nil] ({Order} | {OrderSettings} | {Product} | {ProductDeleted} | {Booking} | {Service} | {Professional} | {Block} | {ClassSession} | {Enrollment} | {Membership} | {CheckIn} | {Customer} | {CustomerRecord} | {Conversation} | {Message} | {SurveyResponse} | {Payment} | {Invoice} | {WorkOrder} | {Asset}) What the event is about as it is now, told apart by its `object`: an order, a location's order settings, a product, a booking, a service, a professional, a block, a class session, an enrollment, a membership, a check-in, a customer, a customer record, a conversation, a message, a survey response, a payment, an invoice, a work order or an asset (a credit note is an invoice with `kind: credit_note`). Null when it no longer exists, except a removed block, which is sent as it was, and a deleted product, which is sent as its `id` with `deleted: true`.
+    # - `"data"` [Hash, nil] ({Order} | {OrderSettings} | {Product} | {ProductDeleted} | {Booking} | {Service} | {Professional} | {Block} | {ClassSession} | {Enrollment} | {Membership} | {CheckIn} | {Customer} | {CustomerRecord} | {Conversation} | {Message} | {SurveyResponse} | {Payment} | {Invoice} | {WorkOrder} | {Asset} | {TableBill} | {TableReservation}) What the event is about as it is now, told apart by its `object`: an order, a location's order settings, a product, a booking, a service, a professional, a block, a class session, an enrollment, a membership, a check-in, a customer, a customer record, a conversation, a message, a survey response, a payment, an invoice, a work order, an asset, a table bill or a table reservation (a credit note is an invoice with `kind: credit_note`). Null when it no longer exists, except a removed block, which is sent as it was, and a deleted product, which is sent as its `id` with `deleted: true`.
     module Event; end
 
     # - `"object"` [String] (`"list"`)
@@ -1164,7 +1241,7 @@ module Wonkka
     # - `"next_cursor"` [String, nil] Send it as `cursor` to read the next page. Null on the last page.
     module InvoiceList; end
 
-    # - `"type"` [String] (`"order"` | `"booking"` | `"enrollment"` | `"membership"` | `"work_order"`)
+    # - `"type"` [String] (`"order"` | `"booking"` | `"enrollment"` | `"membership"` | `"work_order"` | `"table_reservation"`)
     # - `"id"` [String]
     module LiveChargePays; end
 
@@ -1218,7 +1295,7 @@ module Wonkka
     # - `"coordinates"` [Hash, nil] ({LocationCoordinates}) Where the location is on the map. Null when the business did not pick its address from the map.
     # - `"payment_methods"` [Array<String>] (each `"online"` | `"online_transfer"` | `"bank_transfer"` | `"cash"`) The ways a customer can pay ahead here, as a write takes them in `payment_method`. `online` is a Mercado Pago checkout, `online_transfer` a bank transfer Wonkka confirms by itself, `bank_transfer` a transfer the team confirms, and `cash` an order paid when it is picked up or delivered. Empty when nothing is paid ahead.
     # - `"payment_window_minutes"` [Integer, nil] How long a customer has to pay ahead for a booking, a class or an order before what was held for them is freed. Null when the location does not collect payments.
-    # - `"modules"` [Array<String>] (each `"reservations"` | `"rentals"` | `"classes"` | `"memberships"` | `"access"` | `"commerce"` | `"counter"` | `"work_orders"` | `"records"` | `"payments"` | `"staff"` | `"resources"` | `"analytics"` | `"advanced_catalog"` | `"satisfaction_surveys"` | `"automatic_printing"` | `"electronic_invoicing"`) What the location has switched on that the owner's plan includes. An endpoint of a module that is off here answers with its `*.not_enabled` error.
+    # - `"modules"` [Array<String>] (each `"reservations"` | `"rentals"` | `"classes"` | `"memberships"` | `"access"` | `"commerce"` | `"counter"` | `"dining"` | `"work_orders"` | `"records"` | `"payments"` | `"staff"` | `"resources"` | `"analytics"` | `"advanced_catalog"` | `"satisfaction_surveys"` | `"automatic_printing"` | `"electronic_invoicing"`) What the location has switched on that the owner's plan includes. An endpoint of a module that is off here answers with its `*.not_enabled` error.
     # - `"created_at"` [String] A moment in UTC, in ISO 8601.
     module Location; end
 
@@ -1513,7 +1590,7 @@ module Wonkka
     # - `"ends_at"` [String] A moment in UTC, in ISO 8601.
     module OrderFulfillmentDeliveryWindow; end
 
-    # - `"mode"` [String] (`"pickup"` | `"delivery"` | `"shipping"`)
+    # - `"mode"` [String] (`"pickup"` | `"delivery"` | `"shipping"` | `"dine_in"`) How it reaches the customer; `dine_in` is eaten at a table of the location.
     # - `"status"` [String] (`"pending"` | `"accepted"` | `"preparing"` | `"ready"` | `"delivering"` | `"delivered"` | `"canceled"`) Where the order is on its way to the customer.
     # - `"scheduled_for"` [String, nil] When the customer asked for it; null is as soon as possible.
     # - `"address"` [String, nil]
@@ -1561,6 +1638,15 @@ module Wonkka
     # - `"amount"` [Hash] ({Money}) What it took off the order.
     module OrderPromotionsItem; end
 
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module OrderDiningTable; end
+
+    # - `"table"` [Hash, nil] ({OrderDiningTable}) The table it is taken to. Null until they sit down, and on a bill at no table.
+    # - `"bill_id"` [String, nil] The table bill it is on. Null until they sit down.
+    # - `"reservation_id"` [String, nil] The table reservation it was ordered ahead for.
+    module OrderDining; end
+
     # Products a customer ordered.
     #
     # - `"id"` [String]
@@ -1584,6 +1670,7 @@ module Wonkka
     # - `"payment_method"` [String, nil] (`"online"` | `"online_transfer"` | `"bank_transfer"` | `"cash"`) How the customer chose to pay. `cash` is paid when the order is picked up or delivered.
     # - `"notes"` [String, nil]
     # - `"source"` [String] (`"whatsapp"` | `"dashboard"` | `"counter"` | `"import"` | `"api"` | `"system"`) Where the order came from: WhatsApp, the panel (`dashboard`), the in-store counter, an import, this API or Wonkka itself.
+    # - `"dining"` [Hash, nil] ({OrderDining}) Where it is eaten, for a `dine_in` order. Null for any other.
     # - `"created_at"` [String] A moment in UTC, in ISO 8601.
     # - `"updated_at"` [String] A moment in UTC, in ISO 8601.
     # - `"confirmed_at"` [String, nil]
@@ -1672,7 +1759,7 @@ module Wonkka
     # - `"notify_customer"` [Boolean] (may be left out) Whether the customer is told on WhatsApp. Left out, they are. A move made without telling them cannot be taken back with `undo`.
     module OrderProgress; end
 
-    # - `"mode"` [String] (`"pickup"` | `"delivery"` | `"shipping"`)
+    # - `"mode"` [String] (`"pickup"` | `"delivery"` | `"shipping"` | `"dine_in"`)
     # - `"scheduled_for"` [String, nil] When the order would be for; null is as soon as possible.
     module OrderQuoteFulfillment; end
 
@@ -1690,7 +1777,7 @@ module Wonkka
     # - `"amount"` [Hash] ({Money})
     module OrderQuotePromotionsItem; end
 
-    # - `"reason"` [String] (`"intake_paused"` | `"below_minimum"`) `intake_paused`: the business is not taking orders now. `below_minimum`: what goes to an address adds up to less than the minimum.
+    # - `"reason"` [String] (`"intake_paused"` | `"below_minimum"` | `"off_menu"`) `intake_paused`: the business is not taking orders now. `below_minimum`: what goes to an address adds up to less than the minimum. `off_menu`: something in it is only sold at other hours (`menu_hours` in the order settings).
     # - `"detail"` [String] The reason as `order.rejected` would say it, in the workspace's language.
     module OrderQuoteBlockedByItem; end
 
@@ -1724,6 +1811,17 @@ module Wonkka
     # - `"notify_customer"` [Boolean] (may be left out) Whether the customer is told on WhatsApp. Left out, they are.
     module OrderReschedule; end
 
+    # - `"start_time"` [String]
+    # - `"end_time"` [String]
+    module OrderSettingsMenuHoursItemHours; end
+
+    # - `"name"` [String]
+    # - `"weekdays"` [Array<Integer>] The days it runs on in the location's week, 0 being Sunday.
+    # - `"hours"` [Hash] ({OrderSettingsMenuHoursItemHours})
+    # - `"product_ids"` [Array<String>]
+    # - `"category_ids"` [Array<String>]
+    module OrderSettingsMenuHoursItem; end
+
     # Whether orders are being taken right now.
     #
     # - `"paused"` [Boolean] Whether the business stopped taking orders for now. Meanwhile the assistant takes none and `POST /orders` answers `order.rejected`, unless the order is sent with `override_rules`.
@@ -1741,6 +1839,7 @@ module Wonkka
     # - `"minimum_order"` [Hash, nil] ({Money}) What a delivery's products must add up to; null is no minimum. A zone may set its own.
     # - `"free_delivery_from"` [Hash, nil] ({Money}) From what amount of products the delivery is free; null is never.
     # - `"payment_methods"` [Array<String>] (each `"online"` | `"online_transfer"` | `"bank_transfer"` | `"cash"`) The ways an order can be paid here. `cash` is paid when it is picked up or delivered, never for a shipment.
+    # - `"menu_hours"` [Array<Hash>] (each {OrderSettingsMenuHoursItem}) Parts of the catalog only sold at some hours, on the location's clock. A product in several is sold during each; one in none, at any time.
     # - `"intake"` [Hash] ({OrderSettingsIntake}) Whether orders are being taken right now.
     module OrderSettings; end
 
@@ -1782,7 +1881,7 @@ module Wonkka
     # - `"available_on"` [String, nil] The day the provider estimates the money can be withdrawn, as `YYYY-MM-DD`.
     module PaymentSettlement; end
 
-    # - `"type"` [String] (`"order"` | `"booking"` | `"enrollment"` | `"membership"` | `"work_order"`)
+    # - `"type"` [String] (`"order"` | `"booking"` | `"enrollment"` | `"membership"` | `"work_order"` | `"table_reservation"`)
     # - `"id"` [String]
     module PaymentPays; end
 
@@ -1809,7 +1908,7 @@ module Wonkka
     # - `"settlement"` [Hash, nil] ({PaymentSettlement}) What the payment left the business, as its provider tells it. Null for a manual payment and until the provider does.
     # - `"reference"` [String] Wonkka's own reference for the payment, the one the provider's records carry.
     # - `"external_id"` [String, nil] Your id for the payment, when your system recorded it. Use it to address the payment as `ext:<external_id>`.
-    # - `"pays"` [Hash, nil] ({PaymentPays}) What it pays for: an order, a booking, an enrollment, a membership or a work order, by its `id`. Null for a payment asked for on its own.
+    # - `"pays"` [Hash, nil] ({PaymentPays}) What it pays for: an order, a booking, an enrollment, a membership, a work order or the deposit of a table reservation, by its `id`. Null for a payment asked for on its own.
     # - `"customer_id"` [String, nil]
     # - `"invoice_id"` [String, nil] The invoice issued for it, when there is one.
     # - `"checkout_url"` [String, nil] Where the customer pays, while the payment is `pending` and was asked for online. Null otherwise, and for a transfer: see `transfer`.
@@ -1862,6 +1961,9 @@ module Wonkka
     # - `"name"` [String]
     module ProductCategory; end
 
+    # - `"until"` [String, nil] When it comes back by itself. Null: once someone says it is back.
+    module ProductSoldOut; end
+
     # Something the business sells.
     #
     # - `"id"` [String]
@@ -1882,12 +1984,27 @@ module Wonkka
     # - `"scheduled_price"` [Hash, nil] ({ProductScheduledPrice}) The next list price the business scheduled, which an order for that day or later already pays. Null when none is scheduled.
     # - `"components"` [Array<Hash>] (each {ProductComponentsItem}) What one unit of a bundle delivers. Empty for any other product.
     # - `"category"` [Hash, nil] ({ProductCategory}) The catalog category it is listed under.
+    # - `"sold_out"` [Hash, nil] ({ProductSoldOut}) Set while the business marked it as run out, whatever its `stock` says: `available` is 0 meanwhile. Null when it is not. One that comes back by itself sends no event.
     # - `"active"` [Boolean] Whether customers can be offered the product.
     # - `"featured"` [Boolean] Whether the business recommends it first.
+    # - `"food_labels"` [Array<String>] (each `"gluten_free"` | `"vegan"` | `"vegetarian"` | `"lactose_free"` | `"contains_gluten"` | `"contains_milk"` | `"contains_egg"` | `"contains_fish"` | `"contains_shellfish"` | `"contains_peanuts"` | `"contains_nuts"` | `"contains_soy"` | `"contains_sesame"` | `"contains_sulphites"`) For food: who it suits, such as `gluten_free`, and the allergens it contains, such as `contains_milk`. Empty means the business has not said, never that it contains none.
     # - `"options"` [Array<Hash>] (each {ProductOption}) What the business asks about each unit ordered, such as its scent or whether the customer brings a container. Send the answers picked in the order's `items[].answers`. Empty when it asks nothing.
     # - `"created_at"` [String] A moment in UTC, in ISO 8601.
     # - `"updated_at"` [String] A moment in UTC, in ISO 8601.
     module Product; end
+
+    # - `"object"` [String] (`"list"`)
+    # - `"data"` [Array<Hash>] (each {Product})
+    # - `"next_cursor"` [String, nil] Send it as `cursor` to read the next page. Null on the last page.
+    module ProductAvailabilityList; end
+
+    # - `"product_id"` [String] The product's `id`, or `ext:` followed by your `external_id`.
+    # - `"available"` [Boolean] `false` marks it sold out: nobody can order it, on WhatsApp, the digital menu, the counter or here. `true` puts it back.
+    # - `"until"` [String] (`"today"` | `"back"`; may be left out) For one sold out: `today` puts it back by itself the next morning, at 6 on the location's clock; `back` waits until it is made available again. Left out, `today`.
+    module ProductAvailabilityRequestProductsItem; end
+
+    # - `"products"` [Array<Hash>] (each {ProductAvailabilityRequestProductsItem})
+    module ProductAvailabilityRequest; end
 
     # - `"id"` [String]
     # - `"object"` [String] (`"product"`)
@@ -2000,6 +2117,7 @@ module Wonkka
     # - `"stock"` [Integer, nil] (may be left out) Units on hand; `null` stops counting. Left as it is when omitted, and for products sold by date.
     # - `"description"` [String] (may be left out)
     # - `"featured"` [Boolean] (may be left out) Whether the business recommends it first.
+    # - `"food_labels"` [Array<String>] (each `"gluten_free"` | `"vegan"` | `"vegetarian"` | `"lactose_free"` | `"contains_gluten"` | `"contains_milk"` | `"contains_egg"` | `"contains_fish"` | `"contains_shellfish"` | `"contains_peanuts"` | `"contains_nuts"` | `"contains_soy"` | `"contains_sesame"` | `"contains_sulphites"`; may be left out) For food: who it suits and the allergens it contains. The list replaces the one it had; left out, it stays. A dish that is `gluten_free` cannot also be `contains_gluten`. Families take none: each variant has its own.
     # - `"active"` [Boolean] (may be left out) `false` withdraws the product: customers are no longer offered it, and its history stays. `true` brings it back. Withdrawing a family withdraws its variants.
     # - `"kind"` [String] (`"item"` | `"family"` | `"bundle"`; may be left out) `family` creates or updates a family: a name that groups variants, with no price or stock of its own. `bundle` creates a bundle or turns a product into one: it is sold at its own price and delivers its `components`. Left out, a product sold as is, and a bundle stays a bundle. A product never becomes a family, nor a family a product.
     # - `"components"` [Array<Hash>] (each {ProductWriteComponentsItem}; may be left out) What one unit of a bundle delivers, only with `kind` set to `bundle`. The list replaces the one the bundle had; left out, a bundle keeps its components. Each one is a product sold as is, counted from its own stock: not a family, another bundle or a product sold by date.
@@ -2039,6 +2157,10 @@ module Wonkka
     # - `"amount"` [Hash, nil] ({Money}) The amount off each unit for `fixed`, or the unit's price for `price`.
     module PromotionDiscount; end
 
+    # - `"start_time"` [String]
+    # - `"end_time"` [String]
+    module PromotionHours; end
+
     # A discount the business gives without a code. Each line takes the one promotion that saves the most; promotions never add up with each other or with a discount code.
     #
     # - `"id"` [String]
@@ -2057,6 +2179,7 @@ module Wonkka
     # - `"min_subtotal"` [Hash] ({Money}) What the products it targets must add up to; 0 is any amount.
     # - `"payment_methods"` [Array<String>] (each `"online"` | `"online_transfer"` | `"bank_transfer"` | `"cash"`) The ways of paying it runs for. Empty is any.
     # - `"weekdays"` [Array<Integer>] The days it runs on in the location's week, 0 being Sunday.
+    # - `"hours"` [Hash, nil] ({PromotionHours}) The hours it runs at on those days, on the location's clock; null is all day. Hours that end at or before they start go on past midnight.
     # - `"exclusive"` [Boolean] When it applies, no other promotion runs on the same order.
     module Promotion; end
 
@@ -2406,6 +2529,205 @@ module Wonkka
     # - `"next_cursor"` [String, nil] Send it as `cursor` to read the next page. Null on the last page.
     module SurveyResponseList; end
 
+    # - `"starts_at"` [String] A moment in UTC, in ISO 8601.
+    # - `"time"` [String] The same, on the location's clock.
+    # - `"available"` [Boolean] Whether a table for them is free and a customer may still reserve that time.
+    module TableAvailabilityTimesItem; end
+
+    # When a group gets a table on a day.
+    #
+    # - `"object"` [String] (`"table_availability"`)
+    # - `"location_id"` [String]
+    # - `"date"` [String] The day, as `YYYY-MM-DD` in the location's time zone.
+    # - `"guests"` [Integer]
+    # - `"timezone"` [String] The time zone the location keeps its hours in.
+    # - `"times"` [Array<Hash>] (each {TableAvailabilityTimesItem}) The day's times. Empty when the location is closed.
+    module TableAvailability; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module TableBillTable; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module TableBillWaitersItem; end
+
+    # - `"id"` [String]
+    # - `"reference"` [String]
+    # - `"total"` [Hash] ({Money})
+    # - `"balance"` [Hash] ({Money})
+    module TableBillOrdersItem; end
+
+    # - `"requested_at"` [String] A moment in UTC, in ISO 8601.
+    # - `"reason"` [String]
+    module TableBillCall; end
+
+    # What the people at a table owe, from when they sit until they leave.
+    #
+    # - `"id"` [String]
+    # - `"object"` [String] (`"table_bill"`)
+    # - `"location_id"` [String]
+    # - `"status"` [String] (`"open"` | `"closed"`) `open` while people are at the table; `closed` once it was freed.
+    # - `"table"` [Hash, nil] ({TableBillTable}) Where they sit. Null for a bill at no table, as one kept at the bar.
+    # - `"name"` [String, nil] Who it is for, when it was opened at no table. It stays once they sit down.
+    # - `"guests"` [Integer, nil] People at the table. Null until someone says.
+    # - `"exempt_guests"` [Integer] Of them, those who pay no cover charge, such as children.
+    # - `"waiters"` [Array<Hash>] (each {TableBillWaitersItem}) Who serves it, the first one first.
+    # - `"orders"` [Array<Hash>] (each {TableBillOrdersItem}) The orders on it, oldest first, without the cancelled ones. Read one's items with `GET /orders/{id}`.
+    # - `"discount_code"` [String, nil] The discount code all its orders are priced with.
+    # - `"total"` [Hash] ({Money}) What its orders add up to, cover charge included.
+    # - `"paid"` [Hash] ({Money}) What was collected of it, less what was given back.
+    # - `"balance"` [Hash] ({Money}) What is still owed.
+    # - `"tips"` [Hash] ({Money}) What was left as a tip. It is never part of `total`.
+    # - `"call"` [Hash, nil] ({TableBillCall}) They asked for someone at the table, and for what. Null once attended.
+    # - `"bill_requested_at"` [String, nil] When they asked for the bill.
+    # - `"opened_at"` [String] A moment in UTC, in ISO 8601.
+    # - `"closed_at"` [String, nil]
+    # - `"created_at"` [String] A moment in UTC, in ISO 8601.
+    # - `"updated_at"` [String] When the bill itself last changed. Its orders and their payments keep their own.
+    module TableBill; end
+
+    # - `"table_id"` [String] (may be left out) The table, from `GET /tables`. Leave it out and send `name` for a bill at no table.
+    # - `"name"` [String] (may be left out) Who a bill at no table is for, as one kept at the bar. It has at least one letter. `moveTableBill` takes it to a table once they sit down.
+    # - `"guests"` [Integer] (may be left out) People at the table, whom the cover charge counts.
+    # - `"exempt_guests"` [Integer] (may be left out) Of them, those who pay no cover charge.
+    # - `"waiter_ids"` [Array<String>] (may be left out) Who serves it, from `waiters` of `GET /dining-settings`.
+    module TableBillCreate; end
+
+    # - `"object"` [String] (`"list"`)
+    # - `"data"` [Array<Hash>] (each {TableBill})
+    # - `"next_cursor"` [String, nil] Send it as `cursor` to read the next page. Null on the last page.
+    module TableBillList; end
+
+    # - `"table_id"` [String] Where they sit now. A table with an open bill of its own joins it.
+    module TableBillMove; end
+
+    # - `"answer_id"` [String] The `id` of an answer of one of the product's `options`.
+    # - `"quantity"` [Integer] (may be left out) How many units of the line take it. Left out, all of them.
+    module TableBillOrderItemsItemAnswersItem; end
+
+    # - `"product_id"` [String] The product's `id`, or `ext:` followed by your `external_id`.
+    # - `"quantity"` [Integer]
+    # - `"notes"` [String] (may be left out)
+    # - `"answers"` [Array<Hash>] (each {TableBillOrderItemsItemAnswersItem}; may be left out) The answers to the product's `options`. An option left unanswered takes its default; a required one without a default must be answered.
+    module TableBillOrderItemsItem; end
+
+    # - `"external_id"` [String] (may be left out) Your own id for the order. Sending the same one again places nothing new and answers with the order already placed, so a retry is safe.
+    # - `"customer_id"` [String] (may be left out) Who orders: the customer's `id`, or `ext:` followed by your `external_id`. Left out, nobody in particular.
+    # - `"items"` [Array<Hash>] (each {TableBillOrderItemsItem})
+    # - `"notes"` [String] (may be left out) For the kitchen, about the whole order.
+    module TableBillOrder; end
+
+    # What was collected, without the tip. Left out, it is everything the bill still owes. It pays the oldest orders first.
+    #
+    # - `"amount"` [Integer]
+    # - `"currency"` [String]
+    module TableBillPaymentAmount; end
+
+    # - `"amount"` [Integer]
+    # - `"currency"` [String]
+    module TableBillPaymentTipAmount; end
+
+    # What they left on top, kept apart from the sale.
+    #
+    # - `"amount"` [Hash] ({TableBillPaymentTipAmount})
+    # - `"method"` [String] (`"cash"` | `"bank_transfer"` | `"card"` | `"other"`; may be left out) How the tip was left. Left out, like the payment.
+    # - `"waiter_ids"` [Array<String>] (may be left out) Whose it is, shared in equal parts. Left out, of who serves the table; with nobody serving, the whole team's.
+    module TableBillPaymentTip; end
+
+    # - `"method"` [String] (`"cash"` | `"bank_transfer"` | `"card"` | `"other"`) How it was paid.
+    # - `"amount"` [Hash] ({TableBillPaymentAmount}; may be left out) What was collected, without the tip. Left out, it is everything the bill still owes. It pays the oldest orders first.
+    # - `"tip"` [Hash] ({TableBillPaymentTip}; may be left out) What they left on top, kept apart from the sale.
+    # - `"close"` [Boolean] (may be left out) `true` frees the table once nothing is owed. Left out, it stays open.
+    # - `"external_id"` [String] (may be left out) Your id for the payment. Sending the same one again records nothing new, so a retry is safe.
+    # - `"note"` [String] (may be left out)
+    module TableBillPayment; end
+
+    # - `"guests"` [Integer] (may be left out) People at the table now. Their cover charges are added to the bill or taken off it.
+    # - `"exempt_guests"` [Integer] (may be left out) Of them, those who pay no cover charge.
+    # - `"waiter_ids"` [Array<String>] (may be left out) Who serves it from now on, all of them.
+    # - `"bill_requested"` [Boolean] (may be left out) `true` tells the team the table asked for the bill; `false` that somebody took it.
+    # - `"call_answered"` [Boolean] (may be left out) Somebody went to the table that was calling.
+    module TableBillUpdate; end
+
+    # - `"id"` [String]
+    # - `"external_id"` [String, nil]
+    # - `"name"` [String, nil]
+    # - `"phone"` [String, nil]
+    module TableReservationCustomer; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module TableReservationTable; end
+
+    # - `"id"` [String]
+    # - `"name"` [String]
+    module TableReservationArea; end
+
+    # - `"total"` [Hash] ({Money})
+    # - `"paid"` [Hash] ({Money}) What the business collected and still keeps, online or by hand: everything collected less `refunded`.
+    # - `"refunded"` [Hash] ({Money}) What was given back to the customer, of what they had paid.
+    # - `"balance"` [Hash] ({Money}) What is still owed: `total` less everything collected, which is `paid` plus `refunded`, and never below 0. A refund does not reopen the debt: paid in full and then refunded in full, it reads `paid` 0, `refunded` the total and `balance` 0.
+    module TableReservationDeposit; end
+
+    # A table kept for a customer.
+    #
+    # - `"id"` [String]
+    # - `"object"` [String] (`"table_reservation"`)
+    # - `"reference"` [String] Its number, as the business and the customer read it.
+    # - `"external_id"` [String, nil] Your own id for it, when your system made it. Use it to address the reservation as `ext:<external_id>`.
+    # - `"location_id"` [String]
+    # - `"status"` [String] (`"awaiting_deposit"` | `"confirmed"` | `"seated"` | `"no_show"` | `"canceled"`) `awaiting_deposit` waits for the customer to pay to keep the table, until `expires_at`; `confirmed` keeps it; `seated` arrived; `no_show` did not come; `canceled` will not happen.
+    # - `"customer"` [Hash] ({TableReservationCustomer})
+    # - `"guests"` [Integer]
+    # - `"starts_at"` [String] A moment in UTC, in ISO 8601.
+    # - `"ends_at"` [String] Until when the table is kept for them.
+    # - `"table"` [Hash, nil] ({TableReservationTable}) The table the team gave them. Null: any that is free when they come.
+    # - `"area"` [Hash, nil] ({TableReservationArea}) The part of the room they asked for. Null: any.
+    # - `"notes"` [String, nil]
+    # - `"deposit"` [Hash, nil] ({TableReservationDeposit}) What they pay to keep the table, taken off their bill. Null when nothing was asked.
+    # - `"bill_id"` [String, nil] The table bill opened when they sat down.
+    # - `"source"` [String] (`"whatsapp"` | `"dashboard"` | `"counter"` | `"import"` | `"api"` | `"system"`) Where it came from: WhatsApp, the panel (`dashboard`) or this API, mostly.
+    # - `"expires_at"` [String, nil] Until when the deposit can be paid.
+    # - `"seated_at"` [String, nil]
+    # - `"no_show_at"` [String, nil]
+    # - `"canceled_at"` [String, nil]
+    # - `"created_at"` [String] A moment in UTC, in ISO 8601.
+    # - `"updated_at"` [String] A moment in UTC, in ISO 8601.
+    module TableReservation; end
+
+    # - `"notify_customer"` [Boolean] (may be left out) Whether the customer is told on WhatsApp. Left out, they are.
+    module TableReservationCancel; end
+
+    # - `"external_id"` [String] (may be left out) Your own id for the reservation. Sending the same one again makes nothing new and answers with the one already made, so a retry is safe.
+    # - `"customer_id"` [String] Who it is for: the customer's `id`, or `ext:` followed by your `external_id`. Create the customer first with `PUT /customers/{id}`.
+    # - `"starts_at"` [String] When they come, in ISO 8601: one of the times of `GET /table-availability`.
+    # - `"guests"` [Integer]
+    # - `"table_id"` [String] (may be left out) A table for them, from `GET /tables`. Left out, any that is free when they come.
+    # - `"area_id"` [String] (may be left out) The part of the room they asked for, from `areas` of `GET /dining-settings`. Left out, any.
+    # - `"notes"` [String] (may be left out) What they asked for.
+    # - `"notify_customer"` [Boolean] (may be left out) Whether the customer is told on WhatsApp. Left out, they are.
+    # - `"override_rules"` [Boolean] (may be left out) For a system the team operates: `true` reserves as the team can, over a full room, outside the hours and past what customers may reserve on their own. Left out, `false`.
+    module TableReservationCreate; end
+
+    # - `"object"` [String] (`"list"`)
+    # - `"data"` [Array<Hash>] (each {TableReservation})
+    # - `"next_cursor"` [String, nil] Send it as `cursor` to read the next page. Null on the last page.
+    module TableReservationList; end
+
+    # - `"table_id"` [String] The table they sit at.
+    # - `"join"` [Boolean] (may be left out) `true` sits them at a table that is taken, on its bill. Left out, a taken table is refused.
+    module TableReservationSeat; end
+
+    # - `"starts_at"` [String] (may be left out) When they come now, in ISO 8601.
+    # - `"guests"` [Integer] (may be left out)
+    # - `"table_id"` [String, nil] (may be left out) Another table for them; `null` leaves it for when they come.
+    # - `"area_id"` [String, nil] (may be left out) Another part of the room; `null` is any.
+    # - `"notes"` [String, nil] (may be left out) What they asked for; `null` clears it.
+    # - `"notify_customer"` [Boolean] (may be left out) Whether a customer whose time changed is told on WhatsApp. Left out, they are.
+    # - `"override_rules"` [Boolean] (may be left out) For a system the team operates: `true` reserves as the team can, over a full room, outside the hours and past what customers may reserve on their own. Left out, `false`.
+    module TableReservationUpdate; end
+
     # The event it carries. Read it whole from the events feed by its `id`.
     #
     # - `"id"` [String]
@@ -2437,7 +2759,7 @@ module Wonkka
     # - `"object"` [String] (`"webhook_endpoint"`)
     # - `"name"` [String]
     # - `"url"` [String]
-    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`) The event types it hears about. Empty, for an endpoint made in the panel, is every event except `message.received` and `record.completed`.
+    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"table_bill.opened"` | `"table_bill.updated"` | `"table_bill.closed"` | `"table_reservation.created"` | `"table_reservation.updated"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`) The event types it hears about. Empty, for an endpoint made in the panel, is every event except `message.received` and `record.completed`.
     # - `"location_id"` [String, nil] The location it is held to when a key held to one location made it: it then hears only that location's events and workspace-level ones. Null: every location.
     # - `"status"` [String] (`"active"` | `"failing"` | `"disabled"`) `active` receives events; `failing` did not answer the last ones and is still tried; `disabled` receives nothing, switched off by you or after failing for days.
     # - `"last_delivered_at"` [String, nil]
@@ -2447,7 +2769,7 @@ module Wonkka
 
     # - `"name"` [String] What you call it.
     # - `"url"` [String] A public `https` address of yours.
-    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`; may be left out) The event types it hears about. The key must be able to read each one: an event needs the read scope of what it is about, and naming one the key cannot read answers `auth.insufficient_scope`. Empty is every event the key may read, written out in the answer's `events`, except `message.received` and `record.completed`, which have to be named.
+    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"table_bill.opened"` | `"table_bill.updated"` | `"table_bill.closed"` | `"table_reservation.created"` | `"table_reservation.updated"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`; may be left out) The event types it hears about. The key must be able to read each one: an event needs the read scope of what it is about, and naming one the key cannot read answers `auth.insufficient_scope`. Empty is every event the key may read, written out in the answer's `events`, except `message.received` and `record.completed`, which have to be named.
     module WebhookEndpointCreate; end
 
     # A new webhook endpoint, with its signing secret.
@@ -2456,7 +2778,7 @@ module Wonkka
     # - `"object"` [String] (`"webhook_endpoint"`)
     # - `"name"` [String]
     # - `"url"` [String]
-    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`) The event types it hears about. Empty, for an endpoint made in the panel, is every event except `message.received` and `record.completed`.
+    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"table_bill.opened"` | `"table_bill.updated"` | `"table_bill.closed"` | `"table_reservation.created"` | `"table_reservation.updated"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`) The event types it hears about. Empty, for an endpoint made in the panel, is every event except `message.received` and `record.completed`.
     # - `"location_id"` [String, nil] The location it is held to when a key held to one location made it: it then hears only that location's events and workspace-level ones. Null: every location.
     # - `"status"` [String] (`"active"` | `"failing"` | `"disabled"`) `active` receives events; `failing` did not answer the last ones and is still tried; `disabled` receives nothing, switched off by you or after failing for days.
     # - `"last_delivered_at"` [String, nil]
@@ -2476,7 +2798,7 @@ module Wonkka
     module WebhookEndpointList; end
 
     # - `"enabled"` [Boolean] (may be left out) `false` switches it off; `true` switches it back on with a clean record.
-    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`; may be left out) The event types it hears about. The key must be able to read each one: an event needs the read scope of what it is about, and naming one the key cannot read answers `auth.insufficient_scope`. Empty is every event the key may read, written out in the answer's `events`, except `message.received` and `record.completed`, which have to be named.
+    # - `"events"` [Array<String>] (each `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"table_bill.opened"` | `"table_bill.updated"` | `"table_bill.closed"` | `"table_reservation.created"` | `"table_reservation.updated"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`; may be left out) The event types it hears about. The key must be able to read each one: an event needs the read scope of what it is about, and naming one the key cannot read answers `auth.insufficient_scope`. Empty is every event the key may read, written out in the answer's `events`, except `message.received` and `record.completed`, which have to be named.
     module WebhookEndpointUpdate; end
 
     # How an endpoint answered a test event.
@@ -2677,6 +2999,12 @@ module Wonkka
 
 
     module CancelLiveChargeBody; end
+
+
+    module CloseTableBillBody; end
+
+
+    module MarkTableReservationNoShowBody; end
 
 
     module SendWorkOrderQuoteBody; end

@@ -146,6 +146,21 @@ module Wonkka
         )
       end
 
+      # Mark products as sold out or available.
+      #
+      # @param body [Hash] {Types::ProductAvailabilityRequest}
+      # @param location_id [String, nil]
+      # @return [Hash] {Types::ProductAvailabilityList}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def set_availability(body, location_id: nil)
+        @transport.request(
+          "POST",
+          "/products/availability",
+          query: { "location_id" => location_id },
+          body: body
+        )
+      end
+
       # Mark option answers sold out or back.
       #
       # @param body [Hash] {Types::OptionAnswerAvailabilityRequest}
@@ -1710,14 +1725,15 @@ module Wonkka
       # @param enrollment_id [String, nil]
       # @param membership_id [String, nil]
       # @param work_order_id [String, nil]
+      # @param table_reservation_id [String, nil]
       # @param customer_id [String, nil]
       # @return [Hash] {Types::PaymentList}
       # @raise [Wonkka::Error] when the API refuses the request
-      def list(limit: nil, cursor: nil, location_id: nil, status: nil, method: nil, paid_after: nil, paid_before: nil, order_id: nil, booking_id: nil, enrollment_id: nil, membership_id: nil, work_order_id: nil, customer_id: nil)
+      def list(limit: nil, cursor: nil, location_id: nil, status: nil, method: nil, paid_after: nil, paid_before: nil, order_id: nil, booking_id: nil, enrollment_id: nil, membership_id: nil, work_order_id: nil, table_reservation_id: nil, customer_id: nil)
         @transport.request(
           "GET",
           "/payments",
-          query: { "limit" => limit, "cursor" => cursor, "location_id" => location_id, "status" => status, "method" => method, "paid_after" => paid_after, "paid_before" => paid_before, "order_id" => order_id, "booking_id" => booking_id, "enrollment_id" => enrollment_id, "membership_id" => membership_id, "work_order_id" => work_order_id, "customer_id" => customer_id }
+          query: { "limit" => limit, "cursor" => cursor, "location_id" => location_id, "status" => status, "method" => method, "paid_after" => paid_after, "paid_before" => paid_before, "order_id" => order_id, "booking_id" => booking_id, "enrollment_id" => enrollment_id, "membership_id" => membership_id, "work_order_id" => work_order_id, "table_reservation_id" => table_reservation_id, "customer_id" => customer_id }
         )
       end
 
@@ -2172,6 +2188,266 @@ module Wonkka
       end
     end
 
+    class DiningRoom
+      # @api private
+      def initialize(transport)
+        @transport = transport
+      end
+
+      # List tables.
+      #
+      # @param location_id [String, nil]
+      # @return [Hash] {Types::DiningTableList}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def list_tables(location_id: nil)
+        @transport.request(
+          "GET",
+          "/tables",
+          query: { "location_id" => location_id }
+        )
+      end
+
+      # Retrieve the dining room's settings.
+      #
+      # @param location_id [String, nil]
+      # @return [Hash] {Types::DiningSettings}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def retrieve_dining_settings(location_id: nil)
+        @transport.request(
+          "GET",
+          "/dining-settings",
+          query: { "location_id" => location_id }
+        )
+      end
+
+      # List table bills.
+      #
+      # @param limit [Integer, nil]
+      # @param cursor [String, nil]
+      # @param location_id [String, nil]
+      # @param status [String, nil] `"open"` | `"closed"`
+      # @param table_id [String, nil]
+      # @param opened_after [String, nil]
+      # @return [Hash] {Types::TableBillList}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def list_table_bills(limit: nil, cursor: nil, location_id: nil, status: nil, table_id: nil, opened_after: nil)
+        @transport.request(
+          "GET",
+          "/table-bills",
+          query: { "limit" => limit, "cursor" => cursor, "location_id" => location_id, "status" => status, "table_id" => table_id, "opened_after" => opened_after }
+        )
+      end
+
+      # Retrieve a table bill.
+      #
+      # @param id [String]
+      # @return [Hash] {Types::TableBill}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def retrieve_table_bill(id)
+        @transport.request("GET", "/table-bills/#{Transport.escape(id)}")
+      end
+
+      # Open a table's bill.
+      #
+      # @param body [Hash] {Types::TableBillCreate}
+      # @param location_id [String, nil]
+      # @return [Hash] {Types::TableBill}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def open_table_bill(body, location_id: nil)
+        @transport.request(
+          "POST",
+          "/table-bills",
+          query: { "location_id" => location_id },
+          body: body
+        )
+      end
+
+      # Update a table bill.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::TableBillUpdate}
+      # @return [Hash] {Types::TableBill}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def update_table_bill(id, body)
+        @transport.request(
+          "POST",
+          "/table-bills/#{Transport.escape(id)}",
+          body: body
+        )
+      end
+
+      # Order for a table.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::TableBillOrder}
+      # @return [Hash] {Types::Order}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def create_table_bill_order(id, body)
+        @transport.request(
+          "POST",
+          "/table-bills/#{Transport.escape(id)}/orders",
+          body: body
+        )
+      end
+
+      # Move a bill to another table.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::TableBillMove}
+      # @return [Hash] {Types::TableBill}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def move_table_bill(id, body)
+        @transport.request(
+          "POST",
+          "/table-bills/#{Transport.escape(id)}/move",
+          body: body
+        )
+      end
+
+      # Record a table's payment.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::TableBillPayment}
+      # @return [Hash] {Types::TableBill}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def record_table_bill_payment(id, body)
+        @transport.request(
+          "POST",
+          "/table-bills/#{Transport.escape(id)}/payments",
+          body: body
+        )
+      end
+
+      # Close a table's bill.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::CloseTableBillBody}
+      # @return [Hash] {Types::TableBill}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def close_table_bill(id, body)
+        @transport.request(
+          "POST",
+          "/table-bills/#{Transport.escape(id)}/close",
+          body: body
+        )
+      end
+
+      # Retrieve the free times for a table.
+      #
+      # @param location_id [String, nil]
+      # @param date [String]
+      # @param guests [Integer]
+      # @param area_id [String, nil]
+      # @return [Hash] {Types::TableAvailability}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def retrieve_table_availability(location_id: nil, date:, guests:, area_id: nil)
+        @transport.request(
+          "GET",
+          "/table-availability",
+          query: { "location_id" => location_id, "date" => date, "guests" => guests, "area_id" => area_id }
+        )
+      end
+
+      # List table reservations.
+      #
+      # @param limit [Integer, nil]
+      # @param cursor [String, nil]
+      # @param location_id [String, nil]
+      # @param status [String, nil] `"awaiting_deposit"` | `"confirmed"` | `"seated"` | `"no_show"` | `"canceled"`
+      # @param starts_after [String, nil]
+      # @param starts_before [String, nil]
+      # @param customer_id [String, nil]
+      # @return [Hash] {Types::TableReservationList}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def list_table_reservations(limit: nil, cursor: nil, location_id: nil, status: nil, starts_after: nil, starts_before: nil, customer_id: nil)
+        @transport.request(
+          "GET",
+          "/table-reservations",
+          query: { "limit" => limit, "cursor" => cursor, "location_id" => location_id, "status" => status, "starts_after" => starts_after, "starts_before" => starts_before, "customer_id" => customer_id }
+        )
+      end
+
+      # Retrieve a table reservation.
+      #
+      # @param id [String]
+      # @return [Hash] {Types::TableReservation}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def retrieve_table_reservation(id)
+        @transport.request("GET", "/table-reservations/#{Transport.escape(id)}")
+      end
+
+      # Reserve a table.
+      #
+      # @param body [Hash] {Types::TableReservationCreate}
+      # @param location_id [String, nil]
+      # @return [Hash] {Types::TableReservation}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def create_table_reservation(body, location_id: nil)
+        @transport.request(
+          "POST",
+          "/table-reservations",
+          query: { "location_id" => location_id },
+          body: body
+        )
+      end
+
+      # Update a table reservation.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::TableReservationUpdate}
+      # @return [Hash] {Types::TableReservation}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def update_table_reservation(id, body)
+        @transport.request(
+          "POST",
+          "/table-reservations/#{Transport.escape(id)}",
+          body: body
+        )
+      end
+
+      # Cancel a table reservation.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::TableReservationCancel}
+      # @return [Hash] {Types::TableReservation}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def cancel_table_reservation(id, body)
+        @transport.request(
+          "POST",
+          "/table-reservations/#{Transport.escape(id)}/cancel",
+          body: body
+        )
+      end
+
+      # Seat a table reservation.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::TableReservationSeat}
+      # @return [Hash] {Types::TableReservation}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def seat_table_reservation(id, body)
+        @transport.request(
+          "POST",
+          "/table-reservations/#{Transport.escape(id)}/seat",
+          body: body
+        )
+      end
+
+      # Mark a table reservation as a no-show.
+      #
+      # @param id [String]
+      # @param body [Hash] {Types::MarkTableReservationNoShowBody}
+      # @return [Hash] {Types::TableReservation}
+      # @raise [Wonkka::Error] when the API refuses the request
+      def mark_table_reservation_no_show(id, body)
+        @transport.request(
+          "POST",
+          "/table-reservations/#{Transport.escape(id)}/no-show",
+          body: body
+        )
+      end
+    end
+
     class Invoices
       # @api private
       def initialize(transport)
@@ -2322,7 +2598,7 @@ module Wonkka
       #
       # @param limit [Integer, nil]
       # @param cursor [String, nil]
-      # @param type [String, nil] `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`
+      # @param type [String, nil] `"order.created"` | `"order.updated"` | `"order.overdue"` | `"order_intake.updated"` | `"product.created"` | `"product.updated"` | `"product.deleted"` | `"product.stock_changed"` | `"table_bill.opened"` | `"table_bill.updated"` | `"table_bill.closed"` | `"table_reservation.created"` | `"table_reservation.updated"` | `"booking.created"` | `"booking.updated"` | `"class_session.created"` | `"class_session.updated"` | `"enrollment.created"` | `"enrollment.updated"` | `"enrollment.waitlist_offered"` | `"membership.created"` | `"membership.updated"` | `"membership.payment_due"` | `"membership.payment_paid"` | `"membership.expired"` | `"membership.plan_change_requested"` | `"membership.renewal_requested"` | `"check_in.created"` | `"work_order.created"` | `"work_order.updated"` | `"asset.created"` | `"asset.updated"` | `"service.created"` | `"service.updated"` | `"professional.created"` | `"professional.updated"` | `"block.created"` | `"block.deleted"` | `"customer.created"` | `"customer.updated"` | `"record.completed"` | `"conversation.handoff_requested"` | `"conversation.resolved"` | `"message.received"` | `"survey.responded"` | `"payment.created"` | `"payment.paid"` | `"payment.failed"` | `"payment.expired"` | `"payment.canceled"` | `"payment.refunded"` | `"payment.review_required"` | `"payment.disputed"` | `"invoice.issued"` | `"credit_note.issued"`
       # @return [Hash] {Types::EventList}
       # @raise [Wonkka::Error] when the API refuses the request
       def list(limit: nil, cursor: nil, type: nil)
@@ -2372,6 +2648,8 @@ module Wonkka
     attr_reader :payments
     # @return [Resources::WorkOrders]
     attr_reader :work_orders
+    # @return [Resources::DiningRoom]
+    attr_reader :dining_room
     # @return [Resources::Invoices]
     attr_reader :invoices
     # @return [Resources::Webhooks]
@@ -2409,6 +2687,7 @@ module Wonkka
       @access = Resources::Access.new(transport)
       @payments = Resources::Payments.new(transport)
       @work_orders = Resources::WorkOrders.new(transport)
+      @dining_room = Resources::DiningRoom.new(transport)
       @invoices = Resources::Invoices.new(transport)
       @webhooks = Resources::Webhooks.new(transport)
       @events = Resources::Events.new(transport)
